@@ -411,11 +411,13 @@
   }
 
   async function claimTour(eventId, hostName, hostEmail) {
-    const res = await fetch(BACKEND_URL + '?action=claimTour', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ eventId, hostName, hostEmail }),
+    const params = new URLSearchParams({
+      action: 'claimTour',
+      eventId: eventId,
+      hostName: hostName,
+      hostEmail: hostEmail,
     });
+    const res = await fetch(BACKEND_URL + '?' + params.toString());
     return res.json();
   }
 
