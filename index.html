@@ -464,7 +464,8 @@
     card.dataset.eventId = tour.eventId;
 
     const dateStr = formatDate(tour.date);
-    const session = tour.session && tour.session !== 'unknown' ? tour.session : '';
+    const dayOfWeek = getDayOfWeek(tour.date);
+    const tourTime = tour.tourTime || '';
     const guests = tour.guests ? tour.guests + ' guests' : '';
 
     card.innerHTML = `
@@ -473,8 +474,8 @@
           <div class="tour-customer">${escHtml(tour.customer)}</div>
           <div class="tour-details">
             <span class="detail-pill"><span class="icon">📍</span>${escHtml(tour.venue)}</span>
-            <span class="detail-pill"><span class="icon">📅</span>${dateStr}</span>
-            ${session ? `<span class="detail-pill"><span class="icon">🕐</span>${session}</span>` : ''}
+            ${dayOfWeek ? `<span class="detail-pill"><span class="icon">📅</span>${dayOfWeek}, ${dateStr}</span>` : `<span class="detail-pill"><span class="icon">📅</span>${dateStr}</span>`}
+            ${tourTime ? `<span class="detail-pill"><span class="icon">🕐</span>${escHtml(tourTime)}</span>` : ''}
             ${guests ? `<span class="detail-pill"><span class="icon">👥</span>${guests}</span>` : ''}
           </div>
         </div>
@@ -561,8 +562,17 @@
     try {
       const [y, m, d] = dateStr.split('-').map(Number);
       const date = new Date(y, m - 1, d);
-      return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     } catch { return dateStr; }
+  }
+
+  function getDayOfWeek(dateStr) {
+    if (!dateStr) return '';
+    try {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+      return date.toLocaleDateString('en-US', { weekday: 'short' });
+    } catch { return ''; }
   }
 
   function escHtml(str) {
